@@ -1,534 +1,891 @@
+import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.TextStyle;
+import java.util.List;
+import java.util.Locale;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableModel;
 
-import java.util.ArrayList;
-import javax.swing.JOptionPane;
-
+/**
+ * Modern desktop dashboard for the Meeting Room Booking System.
+ */
 public class NewJFrame extends javax.swing.JFrame {
 
-    BookingList Book = new BookingList(100);
-    
-    
+    private static final String[] MONTHS = {
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    };
+
+    final BookingList Book = new BookingList(100);
+
+    // Form inputs
+    private ModernTheme.ModernTextField nameField;
+    private ModernTheme.ModernTextField phoneField;
+    private ModernTheme.ModernTextField roomIdField;
+    private ModernTheme.ModernTextField hoursField;
+    private JComboBox<String> dayBox;
+    private JComboBox<String> monthBox;
+    private JComboBox<String> yearBox;
+    private JComboBox<String> hourBox;
+    private JComboBox<String> minBox;
+    private ButtonGroup roomTypeGroup;
+    private ModernTheme.RoomOptionCard smallCard;
+    private ModernTheme.RoomOptionCard mediumCard;
+    private ModernTheme.RoomOptionCard largeCard;
+
+    // Live preview & feedback
+    private ModernTheme.RoundedPanel previewBanner;
+    private JLabel previewLabel;
+    private JLabel formStatusLabel;
+
+    // Header KPIs
+    private JLabel kpiBookingsVal;
+    private JLabel kpiRoomsVal;
+    private JLabel kpiRevenueVal;
+
+    // Right panel controls
+    private ModernTheme.ModernTextField searchField;
+    private JComboBox<String> typeFilterBox;
+    private DefaultTableModel tableModel;
+    private JTable bookingTable;
+    private JTextArea outputArea;
+    private JLabel tableCountLabel;
+
+    private boolean isResetting = false;
+
     public NewJFrame() {
         initComponents();
+        setLocationRelativeTo(null);
+        resetFormToDefaults();
+        refreshAllViews(null);
     }
 
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
+        setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+        setTitle("Meeting Room Booking System");
+        setMinimumSize(new Dimension(1120, 740));
+        setPreferredSize(new Dimension(1240, 790));
 
-        buttonGroup1 = new javax.swing.ButtonGroup();
-        name = new javax.swing.JTextField();
-        jLabel6 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
-        jLabel1 = new javax.swing.JLabel();
-        phone = new javax.swing.JTextField();
-        jLabel4 = new javax.swing.JLabel();
-        jLabel7 = new javax.swing.JLabel();
-        roomid = new javax.swing.JTextField();
-        medium = new javax.swing.JRadioButton();
-        large = new javax.swing.JRadioButton();
-        CalculateBtn = new javax.swing.JButton();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        output = new javax.swing.JTextArea();
-        small = new javax.swing.JRadioButton();
-        jLabel5 = new javax.swing.JLabel();
-        jLabel8 = new javax.swing.JLabel();
-        hours = new javax.swing.JTextField();
-        jLabel9 = new javax.swing.JLabel();
-        Add = new javax.swing.JButton();
-        deletBtn = new javax.swing.JButton();
-        clearBtn = new javax.swing.JButton();
-        ExitBtn = new javax.swing.JButton();
-        SearchBtn = new javax.swing.JButton();
-        Update = new javax.swing.JButton();
-        dayBox = new javax.swing.JComboBox<>();
-        monthBox = new javax.swing.JComboBox<>();
-        hourBox = new javax.swing.JComboBox<>();
-        minBox = new javax.swing.JComboBox<>();
+        JPanel root = new JPanel(new BorderLayout(0, 0));
+        root.setBackground(ModernTheme.BG_APP);
+        setContentPane(root);
 
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("Meeting Room Booking");
+        root.add(buildHeaderBar(), BorderLayout.NORTH);
 
-        name.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                nameActionPerformed(evt);
-            }
-        });
+        JPanel mainBody = new JPanel(new BorderLayout(18, 0));
+        mainBody.setBackground(ModernTheme.BG_APP);
+        mainBody.setBorder(new EmptyBorder(18, 20, 20, 20));
 
-        jLabel6.setText("Date:");
+        JPanel leftColumn = buildFormCard();
+        leftColumn.setPreferredSize(new Dimension(420, 0));
+        mainBody.add(leftColumn, BorderLayout.WEST);
 
-        jLabel3.setText("Name:");
+        JPanel rightColumn = buildDashboardCard();
+        mainBody.add(rightColumn, BorderLayout.CENTER);
 
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 36)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(0, 51, 51));
-        jLabel1.setText("meeting Room Booking");
-        jLabel1.setToolTipText("");
-        jLabel1.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
-
-        phone.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                phoneActionPerformed(evt);
-            }
-        });
-
-        jLabel4.setText("Phone:");
-
-        jLabel7.setText("Room Nrumber:");
-
-        roomid.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                roomidActionPerformed(evt);
-            }
-        });
-
-        buttonGroup1.add(medium);
-        medium.setText("Medium (35 Rm)");
-        medium.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                mediumActionPerformed(evt);
-            }
-        });
-
-        buttonGroup1.add(large);
-        large.setText("Large (50 Rm)");
-        large.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                largeActionPerformed(evt);
-            }
-        });
-
-        CalculateBtn.setText("Calculate and Display Details");
-        CalculateBtn.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                CalculateBtnActionPerformed(evt);
-            }
-        });
-
-        output.setColumns(20);
-        output.setRows(5);
-        jScrollPane1.setViewportView(output);
-
-        buttonGroup1.add(small);
-        small.setText("Small (20 Rm)");
-        small.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                smallActionPerformed(evt);
-            }
-        });
-
-        jLabel5.setText("Room capacity:");
-
-        jLabel8.setText("Time:");
-
-        hours.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                hoursActionPerformed(evt);
-            }
-        });
-
-        jLabel9.setText("hours:");
-
-        Add.setText("ADD Booking");
-        Add.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                AddActionPerformed(evt);
-            }
-        });
-
-        deletBtn.setText("Delet");
-        deletBtn.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                deletBtnActionPerformed(evt);
-            }
-        });
-
-        clearBtn.setText("Clear");
-        clearBtn.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                clearBtnActionPerformed(evt);
-            }
-        });
-
-        ExitBtn.setText("Exit");
-        ExitBtn.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                ExitBtnActionPerformed(evt);
-            }
-        });
-
-        SearchBtn.setText("Search");
-        SearchBtn.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                SearchBtnActionPerformed(evt);
-            }
-        });
-
-        Update.setText("Update");
-        Update.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                UpdateActionPerformed(evt);
-            }
-        });
-
-        dayBox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31" }));
-
-        monthBox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }));
-        monthBox.setBorder(null);
-
-        hourBox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24" }));
-
-        minBox.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "00", "10", "20", "30", "40", "50", "59" }));
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(36, 36, 36)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addComponent(jLabel3)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                        .addComponent(name, javax.swing.GroupLayout.DEFAULT_SIZE, 112, Short.MAX_VALUE))
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                                .addComponent(jLabel6)
-                                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED))
-                                            .addGroup(layout.createSequentialGroup()
-                                                .addGap(6, 6, 6)
-                                                .addComponent(jLabel8)
-                                                .addGap(5, 5, 5)))
-                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                            .addComponent(dayBox, 0, 49, Short.MAX_VALUE)
-                                            .addComponent(hourBox, 0, 1, Short.MAX_VALUE))
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                            .addComponent(monthBox, javax.swing.GroupLayout.PREFERRED_SIZE, 57, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                            .addComponent(minBox, javax.swing.GroupLayout.PREFERRED_SIZE, 57, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                                .addGap(94, 94, 94)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                            .addComponent(jLabel7)
-                                            .addComponent(jLabel4))
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                            .addComponent(phone, javax.swing.GroupLayout.PREFERRED_SIZE, 106, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                            .addComponent(roomid, javax.swing.GroupLayout.PREFERRED_SIZE, 106, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addComponent(jLabel9)
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                        .addComponent(hours, javax.swing.GroupLayout.PREFERRED_SIZE, 106, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 411, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(53, 53, 53)
-                        .addComponent(jLabel1))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(183, 183, 183)
-                        .addComponent(clearBtn))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(44, 44, 44)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(Update)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(CalculateBtn)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(ExitBtn))
-                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(jLabel5)
-                                .addGroup(layout.createSequentialGroup()
-                                    .addComponent(large)
-                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                    .addComponent(medium)
-                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                    .addComponent(small))
-                                .addGroup(layout.createSequentialGroup()
-                                    .addGap(29, 29, 29)
-                                    .addComponent(SearchBtn)
-                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                    .addComponent(Add, javax.swing.GroupLayout.PREFERRED_SIZE, 179, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                    .addComponent(deletBtn))))))
-                .addContainerGap(24, Short.MAX_VALUE))
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(23, 23, 23)
-                .addComponent(jLabel1)
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(name, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel3)
-                    .addComponent(phone, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel4))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel6)
-                            .addComponent(roomid, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel7)
-                            .addComponent(dayBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                    .addComponent(jLabel8)
-                                    .addComponent(hours, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(jLabel9)
-                                    .addComponent(hourBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                            .addGroup(layout.createSequentialGroup()
-                                .addGap(46, 46, 46)
-                                .addComponent(jLabel5))))
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(monthBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(minBox, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(large)
-                    .addComponent(medium)
-                    .addComponent(small))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(deletBtn)
-                    .addComponent(Add)
-                    .addComponent(SearchBtn))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(CalculateBtn)
-                        .addComponent(ExitBtn))
-                    .addComponent(Update, javax.swing.GroupLayout.Alignment.TRAILING))
-                .addGap(18, 18, 18)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 184, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(clearBtn)
-                .addContainerGap(12, Short.MAX_VALUE))
-        );
-
-        getAccessibleContext().setAccessibleDescription("");
-
+        root.add(mainBody, BorderLayout.CENTER);
         pack();
-    }// </editor-fold>//GEN-END:initComponents
+    }
 
-    private void nameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_nameActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_nameActionPerformed
+    private JPanel buildHeaderBar() {
+        JPanel header = new JPanel(new BorderLayout(20, 0));
+        header.setBackground(ModernTheme.BG_HEADER);
+        header.setBorder(new EmptyBorder(16, 24, 16, 24));
 
-    private void phoneActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_phoneActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_phoneActionPerformed
+        JPanel titleGroup = new JPanel();
+        titleGroup.setOpaque(false);
+        titleGroup.setLayout(new BoxLayout(titleGroup, BoxLayout.Y_AXIS));
 
-    private void mediumActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mediumActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_mediumActionPerformed
+        JLabel title = new JLabel("Meeting Room Booking");
+        title.setFont(ModernTheme.FONT_TITLE);
+        title.setForeground(Color.WHITE);
 
-    private void largeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_largeActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_largeActionPerformed
+        JLabel subtitle = new JLabel("Reserve meeting spaces, prevent double-bookings & calculate rates in real time");
+        subtitle.setFont(ModernTheme.FONT_SUBTITLE);
+        subtitle.setForeground(new Color(148, 163, 184));
 
-    private void CalculateBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_CalculateBtnActionPerformed
-        try {
-            output.setText(Book.getFormattedBookings());
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "" + e);
-            output.setText("" + e);
+        titleGroup.add(title);
+        titleGroup.add(Box.createVerticalStrut(3));
+        titleGroup.add(subtitle);
+        header.add(titleGroup, BorderLayout.WEST);
+
+        JPanel kpiStrip = new JPanel(new GridLayout(1, 3, 12, 0));
+        kpiStrip.setOpaque(false);
+
+        kpiBookingsVal = new JLabel("0");
+        kpiRoomsVal = new JLabel("0");
+        kpiRevenueVal = new JLabel("RM 0.00");
+
+        kpiStrip.add(buildKpiPill("Total Bookings", kpiBookingsVal));
+        kpiStrip.add(buildKpiPill("Active Rooms", kpiRoomsVal));
+        kpiStrip.add(buildKpiPill("Total Revenue", kpiRevenueVal));
+        header.add(kpiStrip, BorderLayout.EAST);
+
+        return header;
+    }
+
+    private JPanel buildKpiPill(String labelText, JLabel valueLabel) {
+        ModernTheme.RoundedPanel pill = new ModernTheme.RoundedPanel(
+                12, ModernTheme.BG_HEADER_CARD, new Color(51, 65, 85));
+        pill.setLayout(new BoxLayout(pill, BoxLayout.Y_AXIS));
+        pill.setBorder(new EmptyBorder(8, 16, 8, 16));
+        pill.setPreferredSize(new Dimension(140, 54));
+
+        JLabel lbl = new JLabel(labelText);
+        lbl.setFont(ModernTheme.FONT_SMALL);
+        lbl.setForeground(new Color(148, 163, 184));
+
+        valueLabel.setFont(ModernTheme.FONT_KPI_VAL);
+        valueLabel.setForeground(Color.WHITE);
+
+        pill.add(lbl);
+        pill.add(Box.createVerticalStrut(2));
+        pill.add(valueLabel);
+        return pill;
+    }
+
+    private JPanel buildFormCard() {
+        ModernTheme.RoundedPanel card = new ModernTheme.RoundedPanel(
+                16, ModernTheme.BG_SURFACE, ModernTheme.BORDER_SUBTLE);
+        card.setLayout(new BorderLayout(0, 12));
+        card.setBorder(new EmptyBorder(18, 20, 18, 20));
+
+        JPanel cardHeader = new JPanel(new BorderLayout());
+        cardHeader.setOpaque(false);
+        JLabel sectionTitle = new JLabel("New Reservation");
+        sectionTitle.setFont(ModernTheme.FONT_SECTION);
+        sectionTitle.setForeground(ModernTheme.TEXT_PRIMARY);
+        JLabel sectionHint = new JLabel("All fields validated automatically");
+        sectionHint.setFont(ModernTheme.FONT_SMALL);
+        sectionHint.setForeground(ModernTheme.TEXT_MUTED);
+        cardHeader.add(sectionTitle, BorderLayout.WEST);
+        cardHeader.add(sectionHint, BorderLayout.EAST);
+        card.add(cardHeader, BorderLayout.NORTH);
+
+        JPanel fieldsPanel = new JPanel();
+        fieldsPanel.setOpaque(false);
+        fieldsPanel.setLayout(new BoxLayout(fieldsPanel, BoxLayout.Y_AXIS));
+
+        // Guest Name & Phone
+        nameField = new ModernTheme.ModernTextField("e.g. Aisyah Rahman");
+        phoneField = new ModernTheme.ModernTextField("e.g. +60 12-345 6789");
+        fieldsPanel.add(labeledField("Guest Name", nameField));
+        fieldsPanel.add(Box.createVerticalStrut(10));
+        fieldsPanel.add(labeledField("Phone Number", phoneField));
+        fieldsPanel.add(Box.createVerticalStrut(12));
+
+        // Room Number + Quick Preset Chips
+        roomIdField = new ModernTheme.ModernTextField("e.g. R-101 or 101");
+        JPanel roomIdRow = new JPanel(new BorderLayout(8, 0));
+        roomIdRow.setOpaque(false);
+        roomIdRow.add(roomIdField, BorderLayout.CENTER);
+
+        JPanel presetChips = new JPanel(new GridLayout(1, 3, 4, 0));
+        presetChips.setOpaque(false);
+        presetChips.add(createRoomPresetChip("101", "Small"));
+        presetChips.add(createRoomPresetChip("201", "Medium"));
+        presetChips.add(createRoomPresetChip("301", "Large"));
+        roomIdRow.add(presetChips, BorderLayout.EAST);
+
+        fieldsPanel.add(labeledField("Room Number / ID", roomIdRow));
+        fieldsPanel.add(Box.createVerticalStrut(12));
+
+        // Room Capacity Cards
+        JLabel capLabel = ModernTheme.createFieldLabel("Room Tier & Capacity");
+        capLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        fieldsPanel.add(capLabel);
+        fieldsPanel.add(Box.createVerticalStrut(6));
+
+        JPanel tierGrid = new JPanel(new GridLayout(1, 3, 8, 0));
+        tierGrid.setOpaque(false);
+        tierGrid.setAlignmentX(Component.LEFT_ALIGNMENT);
+        tierGrid.setMaximumSize(new Dimension(Integer.MAX_VALUE, 78));
+
+        smallCard = new ModernTheme.RoomOptionCard("Small", "Up to 5 ppl", "RM 20/hr");
+        mediumCard = new ModernTheme.RoomOptionCard("Medium", "Up to 10 ppl", "RM 35/hr");
+        largeCard = new ModernTheme.RoomOptionCard("Large", "Up to 20 ppl", "RM 50/hr");
+
+        roomTypeGroup = new ButtonGroup();
+        roomTypeGroup.add(smallCard);
+        roomTypeGroup.add(mediumCard);
+        roomTypeGroup.add(largeCard);
+
+        tierGrid.add(smallCard);
+        tierGrid.add(mediumCard);
+        tierGrid.add(largeCard);
+        fieldsPanel.add(tierGrid);
+        fieldsPanel.add(Box.createVerticalStrut(12));
+
+        // Date selectors (Day / Month / Year)
+        JLabel dateLbl = ModernTheme.createFieldLabel("Booking Date");
+        dateLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+        fieldsPanel.add(dateLbl);
+        fieldsPanel.add(Box.createVerticalStrut(6));
+
+        String[] days = new String[31];
+        for (int i = 0; i < 31; i++) {
+            days[i] = String.valueOf(i + 1);
         }
-    }//GEN-LAST:event_CalculateBtnActionPerformed
+        dayBox = new JComboBox<>(days);
+        monthBox = new JComboBox<>(MONTHS);
+        int currentYear = LocalDate.now().getYear();
+        String[] years = new String[5];
+        for (int i = 0; i < 5; i++) {
+            years[i] = String.valueOf(currentYear + i);
+        }
+        yearBox = new JComboBox<>(years);
 
-    private void roomidActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_roomidActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_roomidActionPerformed
+        ModernTheme.styleComboBox(dayBox);
+        ModernTheme.styleComboBox(monthBox);
+        ModernTheme.styleComboBox(yearBox);
 
-    private void smallActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_smallActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_smallActionPerformed
+        JPanel dateRow = new JPanel(new GridLayout(1, 3, 8, 0));
+        dateRow.setOpaque(false);
+        dateRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        dateRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        dateRow.add(dayBox);
+        dateRow.add(monthBox);
+        dateRow.add(yearBox);
+        fieldsPanel.add(dateRow);
+        fieldsPanel.add(Box.createVerticalStrut(12));
 
-    private void hoursActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_hoursActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_hoursActionPerformed
+        // Start Time & Duration
+        JPanel timeDurRow = new JPanel(new GridLayout(1, 2, 10, 0));
+        timeDurRow.setOpaque(false);
+        timeDurRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        timeDurRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 62));
 
-    private void AddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_AddActionPerformed
-        try {
-            String day=(String) dayBox.getSelectedItem();
-            String month=(String) monthBox.getSelectedItem();
-            String min=(String) minBox.getSelectedItem();
-            String Hour=(String) hourBox.getSelectedItem();
-            String id = roomid.getText();
-            String date = day+" "+month;
-            String time = Hour+":"+min;
-            int hour = Integer.parseInt(hours.getText());
-            String Name = name.getText();
-            String Phone = phone.getText();
+        String[] hrs = new String[24];
+        for (int i = 0; i < 24; i++) {
+            hrs[i] = String.format("%02d", i);
+        }
+        hourBox = new JComboBox<>(hrs);
+        minBox = new JComboBox<>(new String[]{"00", "10", "15", "20", "30", "40", "45", "50"});
+        ModernTheme.styleComboBox(hourBox);
+        ModernTheme.styleComboBox(minBox);
 
-            User u1 = new User(Name, Phone);
-            MeetingRoom R1 = null;
+        JPanel timeInputs = new JPanel(new GridLayout(1, 2, 6, 0));
+        timeInputs.setOpaque(false);
+        timeInputs.add(hourBox);
+        timeInputs.add(minBox);
+        timeDurRow.add(labeledField("Start Time (24h)", timeInputs));
 
-            if (large.isSelected()) {
-                R1 = new LargeRoom(id);
-            } else if (medium.isSelected()) {
-                R1 = new MediumRoom(id);
-            } else if (small.isSelected()) {
-                R1 = new SmallRoom(id);
+        hoursField = new ModernTheme.ModernTextField("1");
+        hoursField.setHorizontalAlignment(SwingConstants.CENTER);
+        ModernTheme.ModernButton minusBtn = new ModernTheme.ModernButton("-", ModernTheme.ButtonVariant.SECONDARY);
+        ModernTheme.ModernButton plusBtn = new ModernTheme.ModernButton("+", ModernTheme.ButtonVariant.SECONDARY);
+        minusBtn.setBorder(new EmptyBorder(6, 11, 6, 11));
+        plusBtn.setBorder(new EmptyBorder(6, 11, 6, 11));
+        minusBtn.addActionListener(e -> adjustHours(-1));
+        plusBtn.addActionListener(e -> adjustHours(1));
+
+        JPanel durControl = new JPanel(new BorderLayout(4, 0));
+        durControl.setOpaque(false);
+        durControl.add(minusBtn, BorderLayout.WEST);
+        durControl.add(hoursField, BorderLayout.CENTER);
+        durControl.add(plusBtn, BorderLayout.EAST);
+        timeDurRow.add(labeledField("Duration (Hours)", durControl));
+
+        fieldsPanel.add(timeDurRow);
+        fieldsPanel.add(Box.createVerticalStrut(12));
+
+        // Live Preview Banner
+        previewBanner = new ModernTheme.RoundedPanel(10, ModernTheme.ACCENT_LIGHT, new Color(199, 210, 254));
+        previewBanner.setLayout(new BorderLayout());
+        previewBanner.setBorder(new EmptyBorder(10, 12, 10, 12));
+        previewBanner.setAlignmentX(Component.LEFT_ALIGNMENT);
+        previewBanner.setMaximumSize(new Dimension(Integer.MAX_VALUE, 58));
+
+        previewLabel = new JLabel("Estimated Total: RM 20.00");
+        previewLabel.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        previewLabel.setForeground(ModernTheme.ACCENT_PRESSED);
+        previewBanner.add(previewLabel, BorderLayout.CENTER);
+        fieldsPanel.add(previewBanner);
+        fieldsPanel.add(Box.createVerticalStrut(8));
+
+        // Inline validation / feedback label
+        formStatusLabel = new JLabel(" ");
+        formStatusLabel.setFont(ModernTheme.FONT_SMALL);
+        formStatusLabel.setForeground(ModernTheme.DANGER);
+        formStatusLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        fieldsPanel.add(formStatusLabel);
+
+        JScrollPane formScroll = new JScrollPane(fieldsPanel);
+        formScroll.setBorder(null);
+        formScroll.setOpaque(false);
+        formScroll.getViewport().setOpaque(false);
+        formScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        card.add(formScroll, BorderLayout.CENTER);
+
+        // Action Buttons at bottom
+        JPanel btnRow = new JPanel(new GridLayout(1, 2, 10, 0));
+        btnRow.setOpaque(false);
+        ModernTheme.ModernButton addBtn = new ModernTheme.ModernButton("Add Booking", ModernTheme.ButtonVariant.PRIMARY);
+        ModernTheme.ModernButton clearBtn = new ModernTheme.ModernButton("Clear Form", ModernTheme.ButtonVariant.SECONDARY);
+        addBtn.addActionListener(e -> handleAddBooking());
+        clearBtn.addActionListener(e -> {
+            resetFormToDefaults();
+            showFormStatus("Form cleared.", false);
+        });
+        btnRow.add(clearBtn);
+        btnRow.add(addBtn);
+        card.add(btnRow, BorderLayout.SOUTH);
+
+        attachLivePreviewListeners();
+        return card;
+    }
+
+    private JButton createRoomPresetChip(String presetId, String tier) {
+        ModernTheme.ModernButton chip = new ModernTheme.ModernButton(presetId, ModernTheme.ButtonVariant.SECONDARY);
+        chip.setFont(ModernTheme.FONT_SMALL);
+        chip.setBorder(new EmptyBorder(4, 8, 4, 8));
+        chip.setToolTipText("Room " + presetId + " (" + tier + ")");
+        chip.addActionListener(e -> {
+            roomIdField.setText(presetId);
+            selectRoomTier(tier);
+            updateLivePreview();
+        });
+        return chip;
+    }
+
+    private JPanel labeledField(String labelText, JComponent field) {
+        JPanel panel = new JPanel();
+        panel.setOpaque(false);
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 60));
+
+        JLabel label = ModernTheme.createFieldLabel(labelText);
+        label.setAlignmentX(Component.LEFT_ALIGNMENT);
+        field.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        panel.add(label);
+        panel.add(Box.createVerticalStrut(5));
+        panel.add(field);
+        return panel;
+    }
+
+    private JPanel buildDashboardCard() {
+        JPanel container = new JPanel(new BorderLayout(0, 16));
+        container.setOpaque(false);
+
+        // Top Table Card
+        ModernTheme.RoundedPanel tableCard = new ModernTheme.RoundedPanel(
+                16, ModernTheme.BG_SURFACE, ModernTheme.BORDER_SUBTLE);
+        tableCard.setLayout(new BorderLayout(0, 12));
+        tableCard.setBorder(new EmptyBorder(18, 20, 16, 20));
+
+        // Toolbar
+        JPanel toolbar = new JPanel(new BorderLayout(12, 0));
+        toolbar.setOpaque(false);
+
+        JPanel searchGroup = new JPanel(new BorderLayout(8, 0));
+        searchGroup.setOpaque(false);
+        searchField = new ModernTheme.ModernTextField("Search by ID, guest name, phone, room, or date...");
+        typeFilterBox = new JComboBox<>(new String[]{"All Types", "Small", "Medium", "Large"});
+        ModernTheme.styleComboBox(typeFilterBox);
+        typeFilterBox.setPreferredSize(new Dimension(120, 36));
+        searchGroup.add(searchField, BorderLayout.CENTER);
+        searchGroup.add(typeFilterBox, BorderLayout.EAST);
+
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        actions.setOpaque(false);
+        ModernTheme.ModernButton updateBtn = new ModernTheme.ModernButton("Update", ModernTheme.ButtonVariant.SECONDARY);
+        ModernTheme.ModernButton deleteBtn = new ModernTheme.ModernButton("Delete", ModernTheme.ButtonVariant.DANGER);
+        ModernTheme.ModernButton showAllBtn = new ModernTheme.ModernButton("Summary", ModernTheme.ButtonVariant.SECONDARY);
+        ModernTheme.ModernButton exitBtn = new ModernTheme.ModernButton("Exit", ModernTheme.ButtonVariant.GHOST);
+
+        updateBtn.addActionListener(e -> handleUpdateBooking());
+        deleteBtn.addActionListener(e -> handleDeleteBooking());
+        showAllBtn.addActionListener(e -> showAllFormattedSummary());
+        exitBtn.addActionListener(e -> handleExit());
+
+        actions.add(updateBtn);
+        actions.add(deleteBtn);
+        actions.add(showAllBtn);
+        actions.add(exitBtn);
+
+        toolbar.add(searchGroup, BorderLayout.CENTER);
+        toolbar.add(actions, BorderLayout.EAST);
+        tableCard.add(toolbar, BorderLayout.NORTH);
+
+        // Table
+        String[] columns = {"ID", "Guest Name", "Phone", "Room", "Type", "Date", "Time Slot", "Hours", "Total (RM)"};
+        tableModel = new DefaultTableModel(columns, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
             }
+        };
+        bookingTable = new JTable(tableModel);
+        bookingTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        JScrollPane tableScroll = new JScrollPane(bookingTable);
+        ModernTheme.styleTable(bookingTable, tableScroll);
 
-            Book.addBooking(new Booking(u1, R1, date, time, hour));
-            JOptionPane.showMessageDialog(this, "Added succssfully");
-            // output.setText(book.toString());
+        bookingTable.getColumnModel().getColumn(0).setPreferredWidth(68);
+        bookingTable.getColumnModel().getColumn(1).setPreferredWidth(145);
+        bookingTable.getColumnModel().getColumn(2).setPreferredWidth(115);
+        bookingTable.getColumnModel().getColumn(3).setPreferredWidth(68);
+        bookingTable.getColumnModel().getColumn(4).setPreferredWidth(84);
+        bookingTable.getColumnModel().getColumn(4).setCellRenderer(new ModernTheme.RoomTypeBadgeRenderer());
+        bookingTable.getColumnModel().getColumn(5).setPreferredWidth(100);
+        bookingTable.getColumnModel().getColumn(6).setPreferredWidth(110);
+        bookingTable.getColumnModel().getColumn(7).setPreferredWidth(54);
+        bookingTable.getColumnModel().getColumn(8).setPreferredWidth(88);
 
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "" + e);
-            output.setText("" + e);
+        bookingTable.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                displaySelectedRowDetails();
+            }
+        });
+
+        bookingTable.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                if (e.getClickCount() == 2 && bookingTable.getSelectedRow() >= 0) {
+                    handleUpdateBooking();
+                }
+            }
+        });
+
+        tableCard.add(tableScroll, BorderLayout.CENTER);
+
+        tableCountLabel = new JLabel("Showing 0 bookings");
+        tableCountLabel.setFont(ModernTheme.FONT_SMALL);
+        tableCountLabel.setForeground(ModernTheme.TEXT_MUTED);
+        tableCard.add(tableCountLabel, BorderLayout.SOUTH);
+
+        // Bottom Detail / Receipt Card
+        ModernTheme.RoundedPanel detailCard = new ModernTheme.RoundedPanel(
+                16, ModernTheme.BG_SURFACE, ModernTheme.BORDER_SUBTLE);
+        detailCard.setLayout(new BorderLayout(0, 8));
+        detailCard.setBorder(new EmptyBorder(14, 18, 14, 18));
+        detailCard.setPreferredSize(new Dimension(0, 210));
+
+        JPanel detailHeader = new JPanel(new BorderLayout());
+        detailHeader.setOpaque(false);
+        JLabel detailTitle = new JLabel("Booking Receipt & Details");
+        detailTitle.setFont(ModernTheme.FONT_SECTION);
+        detailTitle.setForeground(ModernTheme.TEXT_PRIMARY);
+        JLabel detailSub = new JLabel("Select a row to inspect or click Summary for all bookings");
+        detailSub.setFont(ModernTheme.FONT_SMALL);
+        detailSub.setForeground(ModernTheme.TEXT_MUTED);
+        detailHeader.add(detailTitle, BorderLayout.WEST);
+        detailHeader.add(detailSub, BorderLayout.EAST);
+        detailCard.add(detailHeader, BorderLayout.NORTH);
+
+        outputArea = new JTextArea();
+        outputArea.setEditable(false);
+        outputArea.setFont(ModernTheme.FONT_MONO);
+        outputArea.setForeground(ModernTheme.TEXT_PRIMARY);
+        outputArea.setBackground(ModernTheme.BG_SUBTLE);
+        outputArea.setBorder(new EmptyBorder(10, 12, 10, 12));
+        outputArea.setText("No bookings yet. Use the reservation form on the left to add a booking.");
+
+        JScrollPane detailScroll = new JScrollPane(outputArea);
+        detailScroll.setBorder(BorderFactory.createLineBorder(ModernTheme.BORDER_SUBTLE, 1, true));
+        detailCard.add(detailScroll, BorderLayout.CENTER);
+
+        container.add(tableCard, BorderLayout.CENTER);
+        container.add(detailCard, BorderLayout.SOUTH);
+
+        searchField.getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e) { refreshTable(); }
+            @Override public void removeUpdate(DocumentEvent e) { refreshTable(); }
+            @Override public void changedUpdate(DocumentEvent e) { refreshTable(); }
+        });
+        typeFilterBox.addActionListener(e -> refreshTable());
+
+        return container;
+    }
+
+    private void attachLivePreviewListeners() {
+        DocumentListener dl = new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e) { onFormFieldChanged(); }
+            @Override public void removeUpdate(DocumentEvent e) { onFormFieldChanged(); }
+            @Override public void changedUpdate(DocumentEvent e) { onFormFieldChanged(); }
+        };
+        nameField.getDocument().addDocumentListener(dl);
+        phoneField.getDocument().addDocumentListener(dl);
+        roomIdField.getDocument().addDocumentListener(dl);
+        hoursField.getDocument().addDocumentListener(dl);
+
+        smallCard.addActionListener(e -> updateLivePreview());
+        mediumCard.addActionListener(e -> updateLivePreview());
+        largeCard.addActionListener(e -> updateLivePreview());
+        dayBox.addActionListener(e -> updateLivePreview());
+        monthBox.addActionListener(e -> updateLivePreview());
+        yearBox.addActionListener(e -> updateLivePreview());
+        hourBox.addActionListener(e -> updateLivePreview());
+        minBox.addActionListener(e -> updateLivePreview());
+    }
+
+    private void onFormFieldChanged() {
+        if (!isResetting) {
+            clearFieldErrorHighlights();
+            updateLivePreview();
         }
-    }//GEN-LAST:event_AddActionPerformed
+    }
 
-    private void deletBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deletBtnActionPerformed
+    private void adjustHours(int delta) {
+        int current = 1;
         try {
-            String name = JOptionPane.showInputDialog(this, "Enter username to search:");
-            if (name == null) {
+            current = Integer.parseInt(hoursField.getText().trim());
+        } catch (NumberFormatException ignored) {
+            current = 1;
+        }
+        int next = Math.max(1, Math.min(24, current + delta));
+        hoursField.setText(String.valueOf(next));
+        updateLivePreview();
+    }
+
+    private void selectRoomTier(String tier) {
+        if ("Small".equalsIgnoreCase(tier)) {
+            smallCard.setSelected(true);
+        } else if ("Medium".equalsIgnoreCase(tier)) {
+            mediumCard.setSelected(true);
+        } else if ("Large".equalsIgnoreCase(tier)) {
+            largeCard.setSelected(true);
+        }
+    }
+
+    private String getSelectedRoomType() {
+        if (smallCard.isSelected()) return "Small";
+        if (mediumCard.isSelected()) return "Medium";
+        if (largeCard.isSelected()) return "Large";
+        return null;
+    }
+
+    private void resetFormToDefaults() {
+        isResetting = true;
+        try {
+            nameField.setText("");
+            phoneField.setText("");
+            roomIdField.setText("");
+            hoursField.setText("1");
+            smallCard.setSelected(true);
+
+            LocalDate defaultDate = LocalDate.now();
+            int nextHour = LocalTime.now().getHour() + 1;
+            if (nextHour >= 24) {
+                defaultDate = defaultDate.plusDays(1);
+                nextHour = 9;
+            }
+            dayBox.setSelectedItem(String.valueOf(defaultDate.getDayOfMonth()));
+            monthBox.setSelectedItem(defaultDate.getMonth().getDisplayName(TextStyle.SHORT, Locale.ENGLISH));
+            yearBox.setSelectedItem(String.valueOf(defaultDate.getYear()));
+            hourBox.setSelectedItem(String.format("%02d", nextHour));
+            minBox.setSelectedItem("00");
+            clearFieldErrorHighlights();
+        } finally {
+            isResetting = false;
+        }
+        updateLivePreview();
+    }
+
+    private void clearFieldErrorHighlights() {
+        nameField.setErrorState(false);
+        phoneField.setErrorState(false);
+        roomIdField.setErrorState(false);
+        hoursField.setErrorState(false);
+    }
+
+    private void showFormStatus(String message, boolean isError) {
+        formStatusLabel.setForeground(isError ? ModernTheme.DANGER : ModernTheme.SUCCESS);
+        formStatusLabel.setText(message);
+    }
+
+    private void updateLivePreview() {
+        if (isResetting) {
+            return;
+        }
+        String roomType = getSelectedRoomType();
+        if (roomType == null) {
+            setPreviewStyle(ModernTheme.WARNING_BG, new Color(253, 230, 138), ModernTheme.WARNING);
+            previewLabel.setText("Select a room tier (Small, Medium, or Large) to calculate cost.");
+            return;
+        }
+
+        int dur;
+        try {
+            dur = BookingValidator.parseDuration(hoursField.getText());
+        } catch (IllegalArgumentException ex) {
+            setPreviewStyle(ModernTheme.DANGER_BG, new Color(254, 202, 202), ModernTheme.DANGER);
+            previewLabel.setText(ex.getMessage());
+            return;
+        }
+
+        String dateStr = dayBox.getSelectedItem() + " " + monthBox.getSelectedItem() + " " + yearBox.getSelectedItem();
+        String timeStr = hourBox.getSelectedItem() + ":" + minBox.getSelectedItem();
+
+        LocalDate parsedDate;
+        LocalTime parsedTime;
+        try {
+            parsedDate = Booking.parseDate(dateStr);
+            parsedTime = Booking.parseTime(timeStr);
+            Booking.validateDuration(parsedTime, dur);
+        } catch (IllegalArgumentException ex) {
+            setPreviewStyle(ModernTheme.DANGER_BG, new Color(254, 202, 202), ModernTheme.DANGER);
+            previewLabel.setText("<html>" + escapeHtml(ex.getMessage()) + "</html>");
+            return;
+        }
+
+        double rate = "Large".equals(roomType) ? LargeRoom.HOURLY_RATE
+                : "Medium".equals(roomType) ? MediumRoom.HOURLY_RATE : SmallRoom.HOURLY_RATE;
+        double total = rate * dur;
+        int endMins = parsedTime.getHour() * 60 + parsedTime.getMinute() + dur * 60;
+        String endTime = String.format("%02d:%02d", endMins / 60, endMins % 60);
+
+        String rid = roomIdField.getText().trim();
+        if (!rid.isEmpty()) {
+            try {
+                MeetingRoom tempRoom = BookingValidator.createRoom(rid, roomType);
+                Booking probe = new Booking(new User("Preview Guest", "0123456789"), tempRoom, dateStr, timeStr, dur);
+                String mismatch = Book.findRoomTypeMismatch(probe, null);
+                if (mismatch != null) {
+                    setPreviewStyle(ModernTheme.WARNING_BG, new Color(253, 230, 138), ModernTheme.WARNING);
+                    previewLabel.setText("<html>Room " + escapeHtml(tempRoom.getRoomID())
+                            + " is already registered as " + escapeHtml(mismatch) + ".</html>");
+                    return;
+                }
+                Booking conflict = Book.findConflict(probe, null);
+                if (conflict != null) {
+                    setPreviewStyle(ModernTheme.DANGER_BG, new Color(254, 202, 202), ModernTheme.DANGER);
+                    previewLabel.setText("<html>Conflict: Room " + escapeHtml(conflict.getRoomId())
+                            + " booked " + conflict.getTime() + "-" + conflict.getEndTime()
+                            + " by " + escapeHtml(conflict.getUserName()) + ".</html>");
+                    return;
+                }
+            } catch (IllegalArgumentException ex) {
+                setPreviewStyle(ModernTheme.WARNING_BG, new Color(253, 230, 138), ModernTheme.WARNING);
+                previewLabel.setText("<html>" + escapeHtml(ex.getMessage()) + "</html>");
                 return;
             }
-            Booking b1 = Book.searchBooking(name);
-            
-            if (b1 != null) {
-                
-                Book.deleteBooking(name);
-                JOptionPane.showMessageDialog(this, "Booking has been deleted successfully");
-            } else {
-                JOptionPane.showMessageDialog(this, "user not found");
-            }
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "" + e);
-            output.setText("" + e);
         }
-    }//GEN-LAST:event_deletBtnActionPerformed
 
-    private void clearBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearBtnActionPerformed
-        name.setText("");
-        phone.setText("");
-        roomid.setText("");
-        dayBox.setSelectedIndex(0);
-        monthBox.setSelectedIndex(0);
-        minBox.setSelectedIndex(0);
-        hourBox.setSelectedIndex(0);
-        output.setText("");
-        
-        hours.setText("");
-        buttonGroup1.clearSelection();
-    }//GEN-LAST:event_clearBtnActionPerformed
+        setPreviewStyle(ModernTheme.ACCENT_LIGHT, new Color(199, 210, 254), ModernTheme.ACCENT_PRESSED);
+        previewLabel.setText(String.format(
+                "<html>Estimated Total: <b>RM %.2f</b> (%d %s × RM %.0f/hr) &bull; %s - %s</html>",
+                total, dur, dur == 1 ? "hr" : "hrs", rate, timeStr, endTime
+        ));
+    }
 
-    private void ExitBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ExitBtnActionPerformed
-        System.exit(0);
-    }//GEN-LAST:event_ExitBtnActionPerformed
+    private void setPreviewStyle(Color fill, Color border, Color fg) {
+        previewBanner.setFillColor(fill);
+        previewBanner.setBorderColor(border);
+        previewLabel.setForeground(fg);
+    }
 
-    private void SearchBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_SearchBtnActionPerformed
-      try {
-            String name = JOptionPane.showInputDialog(this, "Enter username to search:");
-            if (name == null) {
+    private void handleAddBooking() {
+        clearFieldErrorHighlights();
+        try {
+            Booking booking = BookingValidator.buildAndValidate(
+                    nameField.getText(),
+                    phoneField.getText(),
+                    roomIdField.getText(),
+                    getSelectedRoomType(),
+                    (String) dayBox.getSelectedItem(),
+                    (String) monthBox.getSelectedItem(),
+                    (String) yearBox.getSelectedItem(),
+                    (String) hourBox.getSelectedItem(),
+                    (String) minBox.getSelectedItem(),
+                    hoursField.getText(),
+                    true
+            );
+
+            boolean added = Book.addBooking(booking);
+            if (!added) {
+                showFormStatus("Booking list is full (max " + Book.getCapacity() + " bookings).", true);
+                JOptionPane.showMessageDialog(this,
+                        "Booking limit reached (" + Book.getCapacity() + " bookings). Delete old bookings first.",
+                        "Capacity Full", JOptionPane.WARNING_MESSAGE);
                 return;
             }
-            Booking b1 = Book.searchBooking(name);
 
-            if (b1 != null) {
-                output.setText(b1.toString());
-
-            } else {
-                JOptionPane.showMessageDialog(this, "user not found");
-            }
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "" + e);
-            output.setText("" + e);
+            resetFormToDefaults();
+            refreshAllViews(booking.getBookingId());
+            showFormStatus("Added " + booking.getBookingId() + " (" + booking.getRoomId() + ") successfully.", false);
+        } catch (IllegalArgumentException ex) {
+            highlightErroredField(ex.getMessage());
+            showFormStatus("<html>" + escapeHtml(ex.getMessage()) + "</html>", true);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Validation Error", JOptionPane.WARNING_MESSAGE);
+        } catch (Exception ex) {
+            showFormStatus("Unexpected error: " + ex.getMessage(), true);
+            JOptionPane.showMessageDialog(this, "Unable to add booking: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
-    }//GEN-LAST:event_SearchBtnActionPerformed
+    }
 
-    private void UpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_UpdateActionPerformed
-        try {
-            String name = JOptionPane.showInputDialog(this, "Enter username to update:");
-        if (name == null) return;
+    private void highlightErroredField(String msg) {
+        if (msg == null) return;
+        String lower = msg.toLowerCase(Locale.ENGLISH);
+        if (lower.contains("guest name")) nameField.setErrorState(true);
+        if (lower.contains("phone")) phoneField.setErrorState(true);
+        if (lower.contains("room number") || lower.contains("room ")) roomIdField.setErrorState(true);
+        if (lower.contains("duration") || lower.contains("midnight")) hoursField.setErrorState(true);
+    }
 
-        Booking b1 = Book.searchBooking(name);
-        if (b1 != null) {
-            new updateframe(b1, Book).setVisible(true);
+    private void handleUpdateBooking() {
+        Booking target = resolveSelectedOrPromptedBooking("Enter guest name or booking ID to update:");
+        if (target == null) {
+            return;
+        }
+        updateframe dialog = new updateframe(this, target, Book, () -> {
+            refreshAllViews(target.getBookingId());
+            updateLivePreview();
+            showFormStatus("Updated " + target.getBookingId() + " successfully.", false);
+        });
+        dialog.setVisible(true);
+    }
+
+    private void handleDeleteBooking() {
+        Booking target = resolveSelectedOrPromptedBooking("Enter guest name or booking ID to delete:");
+        if (target == null) {
+            return;
+        }
+        int confirm = JOptionPane.showConfirmDialog(
+                this,
+                "Delete booking " + target.getBookingId() + " for " + target.getUserName()
+                        + " (Room " + target.getRoomId() + " on " + target.getDate() + ")?",
+                "Confirm Delete",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+        if (confirm != JOptionPane.YES_OPTION) {
+            return;
+        }
+        if (Book.deleteBookingById(target.getBookingId())) {
+            refreshAllViews(null);
+            updateLivePreview();
+            showFormStatus("Deleted " + target.getBookingId() + ".", false);
         } else {
-            JOptionPane.showMessageDialog(this, "Booking not found.");
+            JOptionPane.showMessageDialog(this, "Booking could not be deleted.", "Not Found", JOptionPane.WARNING_MESSAGE);
         }
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "" + e);
-            output.setText("" + e);
-        }
-    }//GEN-LAST:event_UpdateActionPerformed
+    }
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
+    private Booking resolveSelectedOrPromptedBooking(String promptMessage) {
+        int selectedRow = bookingTable.getSelectedRow();
+        if (selectedRow >= 0) {
+            String bookingId = (String) tableModel.getValueAt(selectedRow, 0);
+            Booking found = Book.searchBookingById(bookingId);
+            if (found != null) {
+                return found;
+            }
+        }
+        String input = JOptionPane.showInputDialog(this, promptMessage);
+        if (input == null || input.trim().isEmpty()) {
+            return null;
+        }
+        Booking byId = Book.searchBookingById(input.trim());
+        if (byId != null) {
+            return byId;
+        }
+        Booking byName = Book.searchBooking(input.trim());
+        if (byName == null) {
+            JOptionPane.showMessageDialog(this, "No booking found matching \"" + input.trim() + "\".",
+                    "Not Found", JOptionPane.INFORMATION_MESSAGE);
+        }
+        return byName;
+    }
+
+    private void showAllFormattedSummary() {
+        bookingTable.clearSelection();
+        outputArea.setText(Book.getFormattedBookings());
+        outputArea.setCaretPosition(0);
+    }
+
+    private void handleExit() {
+        if (Book.getCount() > 0) {
+            int choice = JOptionPane.showConfirmDialog(
+                    this,
+                    "You have " + Book.getCount() + " active booking(s) in this session. Exit application?",
+                    "Exit Confirmation",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+            );
+            if (choice != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+        System.exit(0);
+    }
+
+    private void refreshAllViews(String selectBookingId) {
+        kpiBookingsVal.setText(String.valueOf(Book.getCount()));
+        kpiRoomsVal.setText(String.valueOf(Book.getDistinctRoomCount()));
+        kpiRevenueVal.setText(String.format("RM %.2f", Book.getTotalRevenue()));
+        refreshTable();
+
+        if (selectBookingId != null) {
+            for (int r = 0; r < tableModel.getRowCount(); r++) {
+                if (selectBookingId.equals(tableModel.getValueAt(r, 0))) {
+                    bookingTable.setRowSelectionInterval(r, r);
                     break;
                 }
             }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(NewJFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(NewJFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(NewJFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(NewJFrame.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+        } else if (Book.getCount() == 0) {
+            outputArea.setText("No bookings found. Use the reservation form on the left to add a booking.");
         }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new NewJFrame().setVisible(true);
-            }
-        });
     }
 
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton Add;
-    private javax.swing.JButton CalculateBtn;
-    private javax.swing.JButton ExitBtn;
-    private javax.swing.JButton SearchBtn;
-    private javax.swing.JButton Update;
-    private javax.swing.ButtonGroup buttonGroup1;
-    private javax.swing.JButton clearBtn;
-    private javax.swing.JComboBox<String> dayBox;
-    private javax.swing.JButton deletBtn;
-    private javax.swing.JComboBox<String> hourBox;
-    private javax.swing.JTextField hours;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
-    private javax.swing.JLabel jLabel9;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JRadioButton large;
-    private javax.swing.JRadioButton medium;
-    private javax.swing.JComboBox<String> minBox;
-    private javax.swing.JComboBox<String> monthBox;
-    private javax.swing.JTextField name;
-    private javax.swing.JTextArea output;
-    private javax.swing.JTextField phone;
-    private javax.swing.JTextField roomid;
-    private javax.swing.JRadioButton small;
-    // End of variables declaration//GEN-END:variables
+    private void refreshTable() {
+        String query = searchField.getText();
+        String typeFilter = (String) typeFilterBox.getSelectedItem();
+
+        List<Booking> matches = Book.searchBookings(query);
+        tableModel.setRowCount(0);
+
+        int shown = 0;
+        for (Booking b : matches) {
+            if (typeFilter != null && !"All Types".equals(typeFilter)
+                    && !b.getRoomType().equalsIgnoreCase(typeFilter)) {
+                continue;
+            }
+            tableModel.addRow(new Object[]{
+                b.getBookingId(),
+                b.getUserName(),
+                b.getUserPhone(),
+                b.getRoomId(),
+                b.getRoomType(),
+                b.getDate(),
+                b.getTime() + " - " + b.getEndTime(),
+                b.getDuration() + "h",
+                String.format("%.2f", b.getTotalCost())
+            });
+            shown++;
+        }
+        tableCountLabel.setText("Showing " + shown + " of " + Book.getCount() + " booking(s)");
+    }
+
+    private void displaySelectedRowDetails() {
+        int row = bookingTable.getSelectedRow();
+        if (row < 0) {
+            return;
+        }
+        String id = (String) tableModel.getValueAt(row, 0);
+        Booking b = Book.searchBookingById(id);
+        if (b != null) {
+            outputArea.setText(b.toString());
+            outputArea.setCaretPosition(0);
+        }
+    }
+
+    private static String escapeHtml(String s) {
+        if (s == null) return "";
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+    }
+
+    public static void main(String args[]) {
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception ignored) {
+        }
+
+        EventQueue.invokeLater(() -> new NewJFrame().setVisible(true));
+    }
 }
